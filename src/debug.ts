@@ -1,0 +1,2 @@
+import * as media from './core/media'; import * as model from './core/model'; import * as store from './core/store'; import * as exp from './core/export'; import * as audio from './core/audio'; import { player } from './core/player'; import { db } from './core/db'; import * as text from './core/text2d'; import * as vision from './core/vision'
+(window as any).__t = { media, model, store, exp, audio, player, db, text, vision }

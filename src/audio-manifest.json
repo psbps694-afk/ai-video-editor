@@ -1,0 +1,108 @@
+{
+ "music": [
+  {
+   "id": "cinematic",
+   "en": "Golden Hour",
+   "hi": "सुनहरा पल",
+   "bpm": 80,
+   "dur": 60.0
+  },
+  {
+   "id": "teaching",
+   "en": "Study Desk",
+   "hi": "पढ़ाई की मेज़",
+   "bpm": 92,
+   "dur": 62.6087
+  },
+  {
+   "id": "viral",
+   "en": "Scroll Stopper",
+   "hi": "धमाल बीट",
+   "bpm": 126,
+   "dur": 60.9524
+  },
+  {
+   "id": "business",
+   "en": "Open for Business",
+   "hi": "तरक़्क़ी",
+   "bpm": 112,
+   "dur": 60.0
+  },
+  {
+   "id": "documentary",
+   "en": "Quiet Witness",
+   "hi": "ख़ामोश गवाह",
+   "bpm": 70,
+   "dur": 54.8571
+  },
+  {
+   "id": "desi",
+   "en": "Desi Morning",
+   "hi": "देसी सुबह",
+   "bpm": 100,
+   "dur": 57.6
+  }
+ ],
+ "sfx": [
+  {
+   "id": "whoosh",
+   "en": "Whoosh",
+   "hi": "सूँ",
+   "dur": 0.6
+  },
+  {
+   "id": "swish",
+   "en": "Swish",
+   "hi": "स्विश",
+   "dur": 0.28
+  },
+  {
+   "id": "riser",
+   "en": "Riser",
+   "hi": "चढ़ाव",
+   "dur": 1.6
+  },
+  {
+   "id": "pop",
+   "en": "Pop",
+   "hi": "पॉप",
+   "dur": 0.12
+  },
+  {
+   "id": "click",
+   "en": "Click",
+   "hi": "क्लिक",
+   "dur": 0.05
+  },
+  {
+   "id": "ding",
+   "en": "Ding",
+   "hi": "डिंग",
+   "dur": 1.3
+  },
+  {
+   "id": "boom",
+   "en": "Boom",
+   "hi": "धूम",
+   "dur": 1.6
+  },
+  {
+   "id": "success",
+   "en": "Success",
+   "hi": "शाबाश",
+   "dur": 1.2
+  },
+  {
+   "id": "thump",
+   "en": "Thump",
+   "hi": "धक",
+   "dur": 0.5
+  },
+  {
+   "id": "shutter",
+   "en": "Camera",
+   "hi": "कैमरा",
+   "dur": 0.18
+  }
+ ]
+}
