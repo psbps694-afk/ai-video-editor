@@ -83,13 +83,11 @@ export function timelineWords(p: Project): CapWord[] {
 let capKey: [unknown, unknown, unknown] = [0, 0, 0], capVal: CapLine[] = []
 export function capLines(p: Project): CapLine[] {
   if (capKey[0] === p.clips && capKey[1] === p.words && capKey[2] === p.captions) return capVal
-  const max = p.captions.words, lines: CapLine[] = []; let cur: CapWord[] = []
-  const flush = () => { if (cur.length) lines.push({ id: cur[0].id + cur[0].s.toFixed(2), s: cur[0].s, e: cur[cur.length - 1].e, words: cur }); cur = [] }
-  for (const w of timelineWords(p)) {
-    const l = cur[cur.length - 1]; const chars = cur.reduce((n, x) => n + x.t.length + 1, 0)
-    if (l && (cur.length >= max || w.s - l.e > 0.55 || /[.?!।]$/.test(l.t) || chars + w.t.length > max * 7.5)) flush(); cur.push(w)
-  }
-  flush(); for (let i = 0; i < lines.length; i++) { const n = lines[i + 1]; lines[i].e = Math.min(lines[i].e + 0.35, n ? n.s : 1e9, Math.max(projDur(p), lines[i].e)) }
+  // words are first grouped by pauses and full stops, then shared out evenly so no single word is left alone
+  const max = p.captions.words, lines: CapLine[] = [], runs: CapWord[][] = [[]]
+  for (const w of timelineWords(p)) { const r = runs[runs.length - 1], l = r[r.length - 1]; if (l && (w.s - l.e > 0.55 || /[.?!।]$/.test(l.t))) runs.push([w]); else r.push(w) }
+  for (const r of runs) { if (!r.length) continue; const len = r.reduce((n, x) => n + x.t.length + 1, 0), k = Math.min(r.length, Math.max(Math.ceil(r.length / max), Math.ceil(len / (max * 7.5)))); let at = 0; for (let g = 0; g < k; g++) { const want = len * (g + 1) / k; const cur: CapWord[] = []; let c = r.slice(0, at).reduce((n, x) => n + x.t.length + 1, 0); while (at < r.length && r.length - at > k - g - 1 && cur.length < max && (g === k - 1 && r.length - at <= max || !cur.length || c + (r[at].t.length + 1) / 2 <= want)) { c += r[at].t.length + 1; cur.push(r[at++]) } if (cur.length) lines.push({ id: cur[0].id + cur[0].s.toFixed(2), s: cur[0].s, e: cur[cur.length - 1].e, words: cur }) } while (at < r.length) { const cur = r.slice(at, at + max); at += cur.length; lines.push({ id: cur[0].id + cur[0].s.toFixed(2), s: cur[0].s, e: cur[cur.length - 1].e, words: cur }) } }
+  for (let i = 0; i < lines.length; i++) { const n = lines[i + 1]; lines[i].e = Math.min(lines[i].e + 0.35, n ? n.s : 1e9, Math.max(projDur(p), lines[i].e)) }
   capKey = [p.clips, p.words, p.captions]; capVal = lines; return lines
 }
 /* ---------- keep overlays stuck to the same moment when the main track changes ---------- */

@@ -28,7 +28,7 @@ export interface TextItem extends Base {
   kind: 'text'; start: number; dur: number; text: string; font: string; size: number; color: string
   bg: string; bgAlpha: number; stroke: string; strokeW: number; shadow: number; weight: number; upper: boolean
   align: 'left' | 'center' | 'right'; anim: AnimId; animOut: AnimId; behind: boolean; role: 'text' | 'title' | 'name' | 'intro' | 'outro' | 'watermark'; sub?: string; accent?: string
-  card?: string
+  card?: string; wrap?: number
 }
 export interface StickerItem extends Base { kind: 'sticker'; start: number; dur: number; sticker: string; color: string; anim: AnimId; animOut: AnimId }
 export type Item = VideoItem | TextItem | StickerItem

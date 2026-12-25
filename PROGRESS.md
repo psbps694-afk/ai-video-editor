@@ -1,7 +1,7 @@
 # Progress
 ## Done
-- Core engine: import, preview renderer, cuts, effects, sound mix, MP4 export (tested in Chrome, exported file checked frame by frame)
+- Engine, AI analysis, Hindi/Hinglish/English captions, auto edit, five styles, manual tools, typed commands, AI keys, export, offline support
 ## Not done
-- AI analysis, auto edit, styles, typed commands, user interface, publishing
+- Full test list and second strict review
 ## Next step
-- AI analysis and auto edit
+- Run tests in `tests/`, fix what fails

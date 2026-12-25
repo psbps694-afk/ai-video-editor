@@ -31,7 +31,7 @@ export class Renderer {
       const lut = c.lut ?? { id: p.look.lut, amt: p.look.lutAmt }, L = lut.id !== 'none' ? g.lut(lut.id) : null, a = c.adj, b = p.look
       d.grade = { fix: c.fix, adj: { brightness: a.brightness + b.brightness, contrast: a.contrast + b.contrast, saturation: a.saturation + b.saturation, temperature: a.temperature + b.temperature, tint: a.tint + b.tint }, lut: L?.t ?? null, lutN: L?.n ?? 2, lutAmt: lut.amt }
       if (m) { live.add('m' + c.id); d.seg = g.tex('m' + c.id, { data: m.data, w: m.w, h: m.h }, m.w, m.h) }
-      const base = d; if (main && c.fit === 'blur') { const bt = g.blurred('fitbg', d.tex, f.w, f.h, 1), k = Math.max(g.w / d.w, g.h / d.h) * 1.08; g.draw(into, { ...base, tex: bt, x: g.w / 2, y: g.h / 2, w: d.w * k, h: d.h * k, mask: undefined, key: undefined, blend: 'normal', opacity: .78 * d.opacity, seg: undefined, segMode: 0 }) }
+      const base = d; if (main && c.fit === 'blur') { const bt = g.blurred('fitbg', d.tex, f.w, f.h, 1), k = Math.max(g.w / d.w, g.h / d.h) * 1.08; g.draw(into, { ...base, tex: bt, x: g.w / 2, y: g.h / 2, w: d.w * k, h: d.h * k, mask: undefined, key: undefined, blend: 'normal', opacity: .55 * d.opacity, seg: undefined, segMode: 0 }) }
       if (c.bg.mode !== 'none' && m) { d.segMode = { remove: 1, blur: 2, color: 3, image: 4 }[c.bg.mode]; d.segAmt = clamp(c.bg.amt * 1.6, .15, 1); d.bgCol = c.bg.color; if (c.bg.mode === 'blur') d.blur = g.blurred('b' + c.id, d.tex, f.w, f.h, c.bg.amt); if (c.bg.mode === 'image') { if (bgBit) { live.add('g' + c.bg.media); d.bgImg = g.tex('g' + c.bg.media, bgBit, bgBit.width, bgBit.height, 1); d.bgAR = bgBit.width / bgBit.height } else d.segMode = 0 } }
       g.draw(into, d); return d
     }
