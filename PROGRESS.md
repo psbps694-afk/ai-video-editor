@@ -21,5 +21,6 @@ Tests passing on 25 Dec 2026 in Chrome at phone size: 66 manual-tool tests (each
 12. Phones that never close the tab would keep an old version: updates now apply on the home screen
 13. Restyling had no quick undo: added
 14. WhatsApp/Instagram inside-browsers fail quietly: a clear message is shown
+15. Rows of buttons were squashed in the Captions and Export screens: fixed
 ## Next step
 1. Test on a real iPhone and a cheap Android phone  2. Video stabiliser  3. Hold to see before/after  4. Save your own style
