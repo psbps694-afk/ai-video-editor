@@ -2,6 +2,7 @@
 ## Done
 Import, AI analysis, auto edit, five styles, captions (Hindi, Hinglish, English), all manual tools, typed commands, optional AI keys, export (720p, 1080p, 4K where supported), title/tags/thumbnails, offline use, autosave, Hindi and English screens.
 Tests passing on 25 Dec 2026 in Chrome at phone size: 66 manual-tool tests (each with undo and redo), 15 hard cases, 52 typed commands, preview against export.
+Also: 37 built-in fonts, 36 ready letter styles for captions and text, own TTF/OTF font import (70 manual tests pass).
 ## Not done / not tested
 - Real iPhone Safari and a real low-memory Android phone
 - Real AI company replies (only faked replies were tested; no key was available)

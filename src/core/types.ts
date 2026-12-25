@@ -28,14 +28,15 @@ export interface TextItem extends Base {
   kind: 'text'; start: number; dur: number; text: string; font: string; size: number; color: string
   bg: string; bgAlpha: number; stroke: string; strokeW: number; shadow: number; weight: number; upper: boolean
   align: 'left' | 'center' | 'right'; anim: AnimId; animOut: AnimId; behind: boolean; role: 'text' | 'title' | 'name' | 'intro' | 'outro' | 'watermark'; sub?: string; accent?: string
-  card?: string; wrap?: number
+  card?: string; wrap?: number; fx?: Fx; c2?: string
 }
 export interface StickerItem extends Base { kind: 'sticker'; start: number; dur: number; sticker: string; color: string; anim: AnimId; animOut: AnimId }
 export type Item = VideoItem | TextItem | StickerItem
 export interface AudioItem { id: string; kind: 'music' | 'sfx' | 'voice'; media: string; start: number; in: number; dur: number; vol: number; fadeIn: number; fadeOut: number; loop: boolean; duck: boolean }
 export interface Word { id: string; s: number; e: number; t: string; r?: string; key?: boolean }
+export type Fx = 'neon' | 'hollow' | '3d' | 'grad' | 'sticker' | 'double'
 export type CapStyle = 'clean' | 'bold' | 'box' | 'karaoke' | 'serif' | 'bar'
-export interface Captions { on: boolean; style: CapStyle; font: string; size: number; color: string; hi: string; y: number; script: 'orig' | 'latin'; words: number; upper: boolean; anim: 'none' | 'pop' | 'fade' | 'up' }
+export interface Captions { on: boolean; style: CapStyle; font: string; size: number; color: string; hi: string; y: number; script: 'orig' | 'latin'; words: number; upper: boolean; anim: 'none' | 'pop' | 'fade' | 'up'; fx?: Fx; c2?: string; box?: string }
 export interface Analysis {
   v: number; dur: number; hasSpeech: boolean; speech: [number, number][]; noise: number; lufs: number; clip: number
   scenes: number[]; luma: number; contrast: number; sat: number; rgb: [number, number, number]; lumaLow: number; lumaHigh: number

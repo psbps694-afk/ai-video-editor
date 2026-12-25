@@ -1,15 +1,60 @@
 import type { CapLine } from './model'
 import { clamp } from './model'
-import type { Captions, StickerItem, TextItem } from './types'
+import { db } from './db'
+import type { Captions, Fx, StickerItem, TextItem } from './types'
 export const FONTS: { id: string; name: string; weight: number; fb: string; tag: string }[] = [
   { id: 'Poppins', name: 'Poppins', weight: 700, fb: '', tag: 'अ A' }, { id: 'Baloo 2', name: 'Baloo', weight: 800, fb: '', tag: 'अ A' }, { id: 'Mukta', name: 'Mukta', weight: 800, fb: '', tag: 'अ A' }, { id: 'Teko', name: 'Teko', weight: 600, fb: '', tag: 'अ A' },
   { id: 'Anton', name: 'Anton', weight: 400, fb: '"Teko",', tag: 'A' }, { id: 'Bebas Neue', name: 'Bebas', weight: 400, fb: '"Teko",', tag: 'A' }, { id: 'Playfair Display', name: 'Playfair', weight: 600, fb: '"Rozha One",', tag: 'A' }, { id: 'Rozha One', name: 'Rozha', weight: 400, fb: '', tag: 'अ A' },
   { id: 'Kalam', name: 'Kalam', weight: 700, fb: '', tag: 'अ A' }, { id: 'Noto Sans Devanagari', name: 'Noto', weight: 800, fb: '', tag: 'अ A' },
+  { id: 'Hind', name: 'Hind', weight: 700, fb: '', tag: 'अ A' },
+  { id: 'Yatra One', name: 'Yatra One', weight: 400, fb: '', tag: 'अ A' },
+  { id: 'Khand', name: 'Khand', weight: 700, fb: '', tag: 'अ A' },
+  { id: 'Laila', name: 'Laila', weight: 700, fb: '', tag: 'अ A' },
+  { id: 'Modak', name: 'Modak', weight: 400, fb: '', tag: 'अ A' },
+  { id: 'Amita', name: 'Amita', weight: 700, fb: '', tag: 'अ A' },
+  { id: 'Martel', name: 'Martel', weight: 800, fb: '', tag: 'अ A' },
+  { id: 'Tillana', name: 'Tillana', weight: 800, fb: '', tag: 'अ A' },
+  { id: 'Rajdhani', name: 'Rajdhani', weight: 700, fb: '', tag: 'अ A' },
+  { id: 'Eczar', name: 'Eczar', weight: 800, fb: '', tag: 'अ A' },
+  { id: 'Khula', name: 'Khula', weight: 800, fb: '', tag: 'अ A' },
+  { id: 'Kurale', name: 'Kurale', weight: 400, fb: '', tag: 'अ A' },
+  { id: 'Gotu', name: 'Gotu', weight: 400, fb: '', tag: 'अ A' },
+  { id: 'Noto Serif Devanagari', name: 'Noto Serif Devanagari', weight: 800, fb: '', tag: 'अ A' },
+  { id: 'Montserrat', name: 'Montserrat', weight: 800, fb: '"Hind",', tag: 'A' },
+  { id: 'Oswald', name: 'Oswald', weight: 700, fb: '"Khand",', tag: 'A' },
+  { id: 'Bangers', name: 'Bangers', weight: 400, fb: '"Modak",', tag: 'A' },
+  { id: 'Pacifico', name: 'Pacifico', weight: 400, fb: '"Amita",', tag: 'A' },
+  { id: 'Lobster', name: 'Lobster', weight: 400, fb: '"Yatra One",', tag: 'A' },
+  { id: 'Permanent Marker', name: 'Permanent Marker', weight: 400, fb: '"Kalam",', tag: 'A' },
+  { id: 'Caveat', name: 'Caveat', weight: 700, fb: '"Kalam",', tag: 'A' },
+  { id: 'Luckiest Guy', name: 'Luckiest Guy', weight: 400, fb: '"Modak",', tag: 'A' },
+  { id: 'Righteous', name: 'Righteous', weight: 400, fb: '"Baloo 2",', tag: 'A' },
+  { id: 'Archivo Black', name: 'Archivo Black', weight: 400, fb: '"Khula",', tag: 'A' },
+  { id: 'Lilita One', name: 'Lilita One', weight: 400, fb: '"Baloo 2",', tag: 'A' },
+  { id: 'Dancing Script', name: 'Dancing Script', weight: 700, fb: '"Amita",', tag: 'A' },
+  { id: 'Orbitron', name: 'Orbitron', weight: 800, fb: '"Rajdhani",', tag: 'A' },
 ]
 const fdef = (id: string) => FONTS.find(f => f.id === id) ?? FONTS[0]
 export const fontCss = (id: string, px: number, w?: number) => { const f = fdef(id); return `${w && f.weight !== 400 ? w : f.weight} ${Math.max(1, px).toFixed(2)}px "${f.id}",${f.fb}"Noto Sans Devanagari",sans-serif` }
+/* ---------- fonts the person brings from outside ---------- */
+let mine: Promise<void> | null = null
+const reg = async (id: string, name: string, data: ArrayBuffer) => { const f = new FontFace(id, data); await f.load(); document.fonts.add(f); if (!FONTS.some(q => q.id === id)) FONTS.unshift({ id, name, weight: 400, fb: '', tag: 'my' }) }
+export const loadMyFonts = () => mine ??= (async () => { for (const k of await db.keys('kv')) if (String(k).startsWith('font:')) { const r = await db.get<{ name: string; data: ArrayBuffer }>('kv', String(k)); if (r) await reg(String(k).slice(5), r.name, r.data).catch(e => console.warn('font', e)) } })().catch(e => { console.warn('my fonts', e) })
+export async function addMyFont(file: File) { if (file.size > 15e6) throw new Error('big'); await loadMyFonts(); const id = 'my' + Date.now().toString(36), name = file.name.replace(/\.\w+$/, '').slice(0, 24), data = await file.arrayBuffer(); await reg(id, name, data); await db.put('kv', 'font:' + id, { name, data }); return id }
+export async function removeMyFont(id: string) { await db.del('kv', 'font:' + id); const i = FONTS.findIndex(f => f.id === id); if (i >= 0) FONTS.splice(i, 1) }
+/* ---------- letter effects, shared by captions and text ---------- */
+function fxText(x: C2, s: string, X: number, Y: number, px: number, col: string, fx: Fx, c2: string) {
+  x.save(); x.lineJoin = 'round'; x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0
+  if (fx === 'neon') { x.shadowColor = c2; x.fillStyle = c2; for (const b of [.55, .3, .14]) { x.shadowBlur = px * b; x.fillText(s, X, Y) } x.shadowBlur = px * .06; x.fillStyle = col; x.fillText(s, X, Y) }
+  else if (fx === 'hollow') { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = px * .12; x.strokeStyle = col; x.lineWidth = Math.max(1.5, px * .055); x.strokeText(s, X, Y) }
+  else if (fx === '3d') { x.fillStyle = c2; for (let k = 7; k > 0; k--) x.fillText(s, X + k * px * .013, Y + k * px * .017); x.fillStyle = col; x.fillText(s, X, Y) }
+  else if (fx === 'grad') { x.strokeStyle = 'rgba(0,0,0,.8)'; x.lineWidth = px * .06; x.strokeText(s, X, Y); const g = x.createLinearGradient(0, Y - px * .45, 0, Y + px * .4); g.addColorStop(0, col); g.addColorStop(1, c2); x.fillStyle = g; x.fillText(s, X, Y) }
+  else if (fx === 'sticker') { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = px * .1; x.shadowOffsetY = px * .05; x.strokeStyle = c2; x.lineWidth = px * .3; x.strokeText(s, X, Y); x.shadowColor = 'transparent'; x.fillStyle = col; x.fillText(s, X, Y) }
+  else { x.strokeStyle = c2; x.lineWidth = px * .3; x.strokeText(s, X, Y); x.strokeStyle = '#0b0b0d'; x.lineWidth = px * .13; x.strokeText(s, X, Y); x.fillStyle = col; x.fillText(s, X, Y) }
+  x.restore()
+}
 const loaded = new Set<string>()
-export async function ensureFonts(ids: string[]) { await Promise.all([...new Set(ids), 'Noto Sans Devanagari'].filter(i => !loaded.has(i)).map(async id => { const f = fdef(id); const ws = f.weight === 400 ? [400] : [f.weight, 500]; await Promise.all(ws.map(w => document.fonts.load(`${w} 40px "${id}"`, 'Aअक्षि₹'))); if (f.fb) await document.fonts.load(`40px ${f.fb.slice(0, -1)}`, 'Aअ'); loaded.add(id) })) }
+export async function ensureFonts(ids: string[]) { await loadMyFonts(); await Promise.all([...new Set(ids), 'Noto Sans Devanagari'].filter(i => !loaded.has(i)).map(async id => { const f = fdef(id); const ws = f.weight === 400 ? [400] : [f.weight, 500]; await Promise.all(ws.map(w => document.fonts.load(`${w} 40px "${id}"`, 'Aअक्षि₹'))); if (f.fb) await document.fonts.load(`40px ${f.fb.slice(0, -1)}`, 'Aअ'); loaded.add(id) })) }
 export const fontsReady = (ids: string[]) => ids.every(i => loaded.has(i))
 type C2 = CanvasRenderingContext2D
 const mk = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = clamp(Math.ceil(w), 1, 4096); c.height = clamp(Math.ceil(h), 1, 4096); return c }
@@ -23,7 +68,7 @@ const cache = new Map<string, Drawn>()
 export const clearTextCache = () => cache.clear()
 /** W,H = frame size in pixels. chars = letters to show for the typing effect. */
 export function drawTextItem(it: TextItem, W: number, H: number, chars = -1): Drawn {
-  const key = JSON.stringify([it.text, it.sub, it.font, it.size, it.color, it.bg, it.bgAlpha, it.stroke, it.strokeW, it.shadow, it.weight, it.upper, it.align, it.role, it.card, it.accent, it.wrap, W, H, chars]); const hit = cache.get(key); if (hit) return hit
+  const key = JSON.stringify([it.text, it.sub, it.font, it.size, it.color, it.bg, it.bgAlpha, it.stroke, it.strokeW, it.shadow, it.weight, it.upper, it.align, it.role, it.card, it.accent, it.wrap, it.fx, it.c2, W, H, chars]); const hit = cache.get(key); if (hit) return hit
   const U = Math.min(W, H) / 1080, px = it.size * U, ac = it.accent ?? '#F6B42C'; let txt = it.upper ? it.text.toUpperCase() : it.text; const card = it.card ?? 'plain'; let r: Drawn
   if (it.role === 'intro' || it.role === 'outro') r = drawCard(it, txt, W, H, U, ac)
   else if (it.role === 'name') {
@@ -35,7 +80,7 @@ export function drawTextItem(it: TextItem, W: number, H: number, chars = -1): Dr
     x.font = fontCss(it.font, px); x.fillText(txt, pad * 1.3, pad * .2 + px * 1.12); x.font = fontCss(it.font === 'Playfair Display' ? 'Poppins' : it.font, px * .56, 500); x.globalAlpha = .85; if (sub) x.fillText(sub, pad * 1.3, pad * .2 + px * 1.98); r = { canvas: c, w: c.width, h: c.height }
   } else {
     probe.font = fontCss(it.font, px, it.weight); const track = card === 'cinema' ? px * .16 : 0; (probe as any).letterSpacing = track + 'px'; const lines = wrap(probe, txt, W * (it.wrap ?? .88)); const lw = lines.map(l => probe.measureText(l).width); (probe as any).letterSpacing = '0px'
-    const lh = px * (/[\u0900-\u097f]/.test(txt) ? 1.42 : 1.2), boxed = it.bgAlpha > 0 || card === 'marker' || card === 'stamp', padX = boxed ? px * .38 : px * .2, padY = boxed ? px * .2 : px * .14, ex = Math.max(it.strokeW * U, px * .22) + 4, tw = Math.max(...lw, 1), extra = card === 'cinema' ? px * .7 : card === 'underline' ? px * .3 : 0
+    const lh = px * (/[\u0900-\u097f]/.test(txt) ? 1.42 : 1.2), boxed = it.bgAlpha > 0 || card === 'marker' || card === 'stamp', padX = boxed ? px * .38 : px * .2, padY = boxed ? px * .2 : px * .14, ex = Math.max(it.strokeW * U, px * (it.fx ? .5 : .22)) + 4, tw = Math.max(...lw, 1), extra = card === 'cinema' ? px * .7 : card === 'underline' ? px * .3 : 0
     const c = mk(tw + padX * 2 + ex * 2, lines.length * lh + padY * 2 + ex * 2 + extra), x = c.getContext('2d')!; x.font = fontCss(it.font, px, it.weight); x.textBaseline = 'middle'; x.lineJoin = 'round'; (x as any).letterSpacing = track + 'px'
     const lx = (i: number) => ex + padX + (it.align === 'left' ? 0 : it.align === 'right' ? tw - lw[i] : (tw - lw[i]) / 2), ly = (i: number) => ex + padY + (card === 'cinema' ? extra / 2 : 0) + lh * (i + .5)
     if (card === 'marker') lines.forEach((l, i) => { if (!l) return; x.fillStyle = ac; x.save(); x.translate(lx(i) - padX * .7, ly(i)); x.rotate(-.012); x.beginPath(); x.roundRect(0, -lh * .47, lw[i] + padX * 1.4, lh * .94, px * .08); x.fill(); x.restore() })
@@ -43,7 +88,7 @@ export function drawTextItem(it: TextItem, W: number, H: number, chars = -1): Dr
     else if (it.bgAlpha > 0) { x.fillStyle = hexA(it.bg, it.bgAlpha); x.beginPath(); x.roundRect(ex, ex, tw + padX * 2, lines.length * lh + padY * 2, px * .22); x.fill() }
     if (card === 'cinema') { x.fillStyle = ac; const y0 = ex + px * .1, y1 = c.height - ex - px * .1, m = c.width / 2, q = Math.min(tw * .3, px * 3); x.fillRect(m - q, y0, q * 2, Math.max(2, px * .035)); x.fillRect(m - q, y1, q * 2, Math.max(2, px * .035)) }
     let n = chars < 0 ? 1e9 : chars
-    lines.forEach((l, i) => { const g = chars < 0 ? null : graphemes(l), s = g ? g.slice(0, Math.max(0, n)).join('') : l; if (g) n -= g.length; if (!s) return; if (it.shadow > 0 && !boxed) { x.shadowColor = `rgba(0,0,0,${it.shadow})`; x.shadowBlur = px * .16; x.shadowOffsetY = px * .04 } if (it.strokeW > 0) { x.strokeStyle = it.stroke; x.lineWidth = it.strokeW * U * 2; x.strokeText(s, lx(i), ly(i)); x.shadowColor = 'transparent' } x.fillStyle = (card === 'marker' || card === 'stamp') ? (lumOf(ac) > .55 ? '#111318' : '#ffffff') : it.color; x.fillText(s, lx(i), ly(i)); x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0 })
+    lines.forEach((l, i) => { const g = chars < 0 ? null : graphemes(l), s = g ? g.slice(0, Math.max(0, n)).join('') : l; if (g) n -= g.length; if (!s) return; if (it.fx && card === 'plain') return fxText(x, s, lx(i), ly(i), px, it.color, it.fx, it.c2 ?? '#111111'); if (it.shadow > 0 && !boxed) { x.shadowColor = `rgba(0,0,0,${it.shadow})`; x.shadowBlur = px * .16; x.shadowOffsetY = px * .04 } if (it.strokeW > 0) { x.strokeStyle = it.stroke; x.lineWidth = it.strokeW * U * 2; x.strokeText(s, lx(i), ly(i)); x.shadowColor = 'transparent' } x.fillStyle = (card === 'marker' || card === 'stamp') ? (lumOf(ac) > .55 ? '#111318' : '#ffffff') : it.color; x.fillText(s, lx(i), ly(i)); x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0 })
     if (card === 'underline') { x.strokeStyle = ac; x.lineWidth = px * .11; x.lineCap = 'round'; const y = ly(lines.length - 1) + lh * .52, a = lx(lines.length - 1), w = lw[lines.length - 1]; x.beginPath(); x.moveTo(a, y + px * .05); x.quadraticCurveTo(a + w * .5, y - px * .08, a + w, y + px * .02); x.stroke() }
     r = { canvas: c, w: c.width, h: c.height }
   }
@@ -65,7 +110,7 @@ export function drawCaption(line: CapLine, cap: Captions, t: number, W: number, 
   const rowW = rows.map(r => r.reduce((s, i) => s + ww[i], 0) + sp * (r.length - 1)); const fitK = Math.min(1, W * .92 / Math.max(...rowW), 3 / rows.length)
   const intro = act <= 0 ? q : 1; x.translate(cw / 2, ch / 2 + (cap.anim === 'up' ? (1 - intro) * px * .5 : 0)); x.scale(fitK, fitK); if (cap.anim === 'fade' || cap.anim === 'up') x.globalAlpha = Math.max(.02, intro)
   const top = -rows.length * lh / 2
-  if (cap.style === 'box') { const m = Math.max(...rowW) + px * .9; x.fillStyle = 'rgba(14,18,26,.84)'; x.beginPath(); x.roundRect(-m / 2, top - px * .14, m, rows.length * lh + px * .28, px * .3); x.fill() }
+  if (cap.style === 'box') { const m = Math.max(...rowW) + px * .9; x.fillStyle = hexA(cap.box ?? '#0e121a', cap.box ? .95 : .84); x.beginPath(); x.roundRect(-m / 2, top - px * .14, m, rows.length * lh + px * .28, px * .3); x.fill() }
   rows.forEach((r, ri) => {
     let cx = -rowW[ri] / 2; const y = top + lh * (ri + .5); for (const i of r) {
       const on = i === act, w = line.words[i], past = i < act; x.save(); x.translate(cx + ww[i] / 2, y); let col = w.key ? cap.hi : cap.color, stroke = 0, sh = 0
@@ -74,7 +119,7 @@ export function drawCaption(line: CapLine, cap: Captions, t: number, W: number, 
       else if (cap.style === 'box') { col = on || w.key ? cap.hi : cap.color; if (!on && !past) x.globalAlpha *= .75 }
       else if (cap.style === 'serif') { sh = .95; stroke = px * .035; if (i > act) x.globalAlpha *= .55; else if (on) x.globalAlpha *= Math.max(.6, q) }
       else if (cap.style === 'karaoke') { sh = .7; stroke = px * .08; col = cap.color } else { sh = .85; stroke = px * .05 }
-      const left = -ww[i] / 2; if (sh) { x.shadowColor = `rgba(0,0,0,${sh})`; x.shadowBlur = px * .18; x.shadowOffsetY = px * .05 } if (stroke) { x.strokeStyle = 'rgba(0,0,0,.95)'; x.lineWidth = stroke * 1.2; x.strokeText(T[i], left, 0); x.shadowColor = 'transparent' } x.fillStyle = col; x.fillText(T[i], left, 0); x.shadowColor = 'transparent'
+      const left = -ww[i] / 2; if (cap.fx && !(cap.style === 'bar' && on)) { fxText(x, T[i], left, 0, px, on || w.key ? cap.hi : cap.color, cap.fx, cap.c2 ?? '#111111'); x.restore(); cx += ww[i] + sp; continue } if (sh) { x.shadowColor = `rgba(0,0,0,${sh})`; x.shadowBlur = px * .18; x.shadowOffsetY = px * .05 } if (stroke) { x.strokeStyle = 'rgba(0,0,0,.95)'; x.lineWidth = stroke * 1.2; x.strokeText(T[i], left, 0); x.shadowColor = 'transparent' } x.fillStyle = col; x.fillText(T[i], left, 0); x.shadowColor = 'transparent'
       if (cap.style === 'karaoke' && (past || on)) { x.beginPath(); x.rect(left - px * .1, -lh, (ww[i] + px * .2) * (past ? 1 : prog), lh * 2); x.clip(); x.fillStyle = cap.hi; x.fillText(T[i], left, 0) } x.restore(); cx += ww[i] + sp
     }
   }); return { canvas: capC, w: cw, h: ch, ver: key }
