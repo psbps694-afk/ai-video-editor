@@ -22,5 +22,7 @@ Tests passing on 25 Dec 2026 in Chrome at phone size: 66 manual-tool tests (each
 13. Restyling had no quick undo: added
 14. WhatsApp/Instagram inside-browsers fail quietly: a clear message is shown
 15. Rows of buttons were squashed in the Captions and Export screens: fixed
+16. Design was too busy: new simple look, six main buttons, style picture grid, green accent
+17. Style screen ran off the edge on 320 px phones: fixed
 ## Next step
 1. Test on a real iPhone and a cheap Android phone  2. Video stabiliser  3. Hold to see before/after  4. Save your own style
